@@ -31,7 +31,8 @@ setup(
             'ik_node = rosbot_arm.ik_node:main',
             'arm_control = rosbot_arm.arm_control:main',
             'arm_test = rosbot_arm.arm_test:main',
-            'final_sequencer = rosbot_arm.final_sequencer:main' 
+            'final_sequencer = rosbot_arm.final_sequencer:main',
+            'block_pubsub = rosbot_arm.block_pubsub:main'
         ],
     },
 )

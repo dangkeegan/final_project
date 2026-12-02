@@ -17,6 +17,10 @@ def generate_launch_description():
                 package='rosbot_arm',
                 executable='ik_node',
                 name='ik_node')
+    block_pubsub = Node(
+                package='rosbot_arm',
+                executable='block_pubsub',
+                name='block_pubsub')
 
 
     # Your final returned LaunchDescription includes 
@@ -24,6 +28,7 @@ def generate_launch_description():
     return launch.LaunchDescription([
         arm_control_node,
         ik_node,
+        block_pubsub,
     ])
 
 

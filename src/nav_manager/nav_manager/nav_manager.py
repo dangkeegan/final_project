@@ -6,6 +6,9 @@ from rclpy.action import ActionClient
 from enum import Enum
 from nav2_msgs.action import NavigateToPose
 from rosbot_msgs.action import ArmAction
+import time
+from time import sleep
+from geometry_msgs.msg import Point
 
 # An enum allows you to use words instead of arbitrary
 # numbers to represent your states
@@ -20,6 +23,8 @@ class State(Enum):
 class NavManager(Node):
     def __init__(self):
         super().__init__('nav_manager')
+
+        
         self.state = State.INIT # Initialize internal variable to represent state
         self.get_logger().info('Nav Manager Running')
         # The timer calls the timer_callback function 10 times a second.
@@ -31,15 +36,29 @@ class NavManager(Node):
         # from a launch file or the command line
         self.declare_parameter('goal_position', [5.51, -9.92, 0.115])
         self.declare_parameter('block_position', [0.2, 0.0, 0.02])
+        self.declare_parameter('block_place_position', [0.2, 0.0, 0.02])
 
         self.goal_pos = self.get_parameter('goal_position').value
         self.block_pos = self.get_parameter('block_position').value
+        self.block_place_pos = self.get_parameter('block_place_position').value
+        self.block_sub = self.create_subscription(
+            Point,
+            '/block_position',
+            self.block_callback,
+            10
+        )
 
         # Keep track of whether bot is currently busy
         self.BUSY = False
 
         # Can use this finished variable to end the node once it is done
         self.finished = False
+        sleep(5)
+
+    def block_callback(self, msg):
+        self.block_pos[0] = msg.x
+        self.block_pos[1] = msg.y
+        self.block_pos[2] = msg.z
 
     # The timer callback handles all logic of what to do when
     def timer_callback(self):
@@ -56,10 +75,15 @@ class NavManager(Node):
             self.BUSY = False
 
         elif self.state is State.NAVIGATE:
+            self.state = State.PLACE
+            return
             self.send_nav_goal()
             self.BUSY = True
 
         elif self.state is State.PICK:
+            
+
+
             self.send_arm_goal(True)
             self.BUSY = True
         
@@ -85,9 +109,18 @@ class NavManager(Node):
     def send_arm_goal(self, pick):
         self.get_logger().info(f'State: {self.state}')
         goal_msg = ArmAction.Goal()
-        goal_msg.x = self.block_pos[0]
-        goal_msg.y = self.block_pos[1]
-        goal_msg.z = self.block_pos[2]
+        if self.state == State.PICK:
+            goal_msg.x = self.block_pos[0]
+            goal_msg.y = self.block_pos[1]
+            goal_msg.z = self.block_pos[2] 
+        elif self.state == State.PLACE:
+            goal_msg.x = self.block_place_pos[0]
+            goal_msg.y = self.block_place_pos[1]
+            goal_msg.z = self.block_place_pos[2]
+        
+        self.get_logger().info(
+            f'Sending goal: x={goal_msg.x:.3f}, y={goal_msg.y:.3f}, z={goal_msg.z:.3f}'
+        )
         goal_msg.pick = pick
         self.get_logger().info('Waiting for Server')
         self.arm_action_client.wait_for_server()
