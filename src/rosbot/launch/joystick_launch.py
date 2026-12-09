@@ -43,7 +43,7 @@ def generate_launch_description():
     return launch.LaunchDescription([
         #teleop_twist_node,
         joy_node,
-        bringup_launch,
+        #bringup_launch,
     ])
 
 

@@ -23,6 +23,10 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(rosbot_pkg_path, 'launch', 'sensors_launch.py')),
     )
+    joystick_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(rosbot_pkg_path, 'launch', 'joystick_launch.py')),
+    )
     nav_rviz_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(rosbot_rosbot_nav_pkg_path, 'launch', 'rviz_launch.py')),
@@ -57,9 +61,11 @@ def generate_launch_description():
     return launch.LaunchDescription([
         sensors_launch,
         arm_launch,
-        nav_rviz_launch,
+        #nav_rviz_launch,
         block_node,
-        rqt_node,
+        #rqt_node,
+        joystick_launch,
+
     ])
 
 

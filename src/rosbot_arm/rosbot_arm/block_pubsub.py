@@ -65,8 +65,8 @@ class BlockPubSub(Node):
         self.transformCamToBase = self.quat_to_T(self.rotation, self.translation)
         self.block_pos_base = self.transformCamToBase @ self.block_pos
         msg = Point()
-        msg.x = float(self.block_pos_base[0]) - 0.08
-        msg.y = float(self.block_pos_base[1])
+        msg.x = float(self.block_pos_base[0]) -0.04
+        msg.y = float(self.block_pos_base[1]) + 0.057
         msg.z = float(self.block_pos_base[2]) * 0 + 0.02
         self.block_pub.publish(msg)
     
